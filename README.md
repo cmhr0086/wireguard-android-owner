@@ -1,3 +1,12 @@
+# WireGuard 但是内置隧道配置文件
+
+内置的隧道配置文件在安装包中的/assets/builtin_tunnel.conf
+替换你的客户端隧道配置文件即可
+
+## 注意
+文件名称要求必须为/builtin_tunnel.conf
+若隧道配置文件不合法，将不会显示在隧道列表中
+
 # Android GUI for [WireGuard](https://www.wireguard.com/)
 
 **[Download from the Play Store](https://play.google.com/store/apps/details?id=com.wireguard.android)**
