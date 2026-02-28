@@ -99,32 +99,37 @@ class TunnelListFragment : BaseFragment() {
     ): View? {
         super.onCreateView(inflater, container, savedInstanceState)
         binding = TunnelListFragmentBinding.inflate(inflater, container, false)
-        val bottomSheet = AddTunnelsSheet()
         binding?.apply {
+            lifecycleScope.launch {
+                try {
+                    val tunnels = Application.getTunnelManager().getTunnels()
+                    if (!tunnels.containsKey("内建隧道")) {
+                        val inputStream = requireContext().assets.open("builtin_tunnel.conf")
+                        val configText = inputStream.bufferedReader().use { it.readText() }
+                        val config = com.wireguard.config.Config.parse(java.io.ByteArrayInputStream(configText.toByteArray(java.nio.charset.StandardCharsets.UTF_8)))
+                        Application.getTunnelManager().create("Default", config)
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to load built-in tunnel: ${e.message}")
+                }
+            }
             createFab.setOnClickListener {
-                if (childFragmentManager.findFragmentByTag("BOTTOM_SHEET") != null)
-                    return@setOnClickListener
-                childFragmentManager.setFragmentResultListener(AddTunnelsSheet.REQUEST_KEY_NEW_TUNNEL, viewLifecycleOwner) { _, bundle ->
-                    when (bundle.getString(AddTunnelsSheet.REQUEST_METHOD)) {
-                        AddTunnelsSheet.REQUEST_CREATE -> {
-                            startActivity(Intent(requireActivity(), TunnelCreatorActivity::class.java))
+                lifecycleScope.launch {
+                    try {
+                        val tunnels = Application.getTunnelManager().getTunnels()
+                    if (!tunnels.containsKey("Default")) {
+                            val inputStream = requireContext().assets.open("builtin_tunnel.conf")
+                            val configText = inputStream.bufferedReader().use { it.readText() }
+                            val config = com.wireguard.config.Config.parse(java.io.ByteArrayInputStream(configText.toByteArray(java.nio.charset.StandardCharsets.UTF_8)))
+                            Application.getTunnelManager().create("Default", config)
+                            showSnackbar("Default tunnel loaded")
+                        } else {
+                            showSnackbar("Tunnel already exists")
                         }
-
-                        AddTunnelsSheet.REQUEST_IMPORT -> {
-                            tunnelFileImportResultLauncher.launch("*/*")
-                        }
-
-                        AddTunnelsSheet.REQUEST_SCAN -> {
-                            qrImportResultLauncher.launch(
-                                ScanOptions()
-                                    .setOrientationLocked(false)
-                                    .setBeepEnabled(false)
-                                    .setPrompt(getString(R.string.qr_code_hint))
-                            )
-                        }
+                    } catch (e: Exception) {
+                        showSnackbar("Failed to load built-in tunnel: ${e.message}")
                     }
                 }
-                bottomSheet.showNow(childFragmentManager, "BOTTOM_SHEET")
             }
             executePendingBindings()
             snackbarUpdateShower.attach(mainContainer, createFab)

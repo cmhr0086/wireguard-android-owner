@@ -15,6 +15,7 @@ import androidx.appcompat.app.ActionBar
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.wireguard.android.R
 import com.wireguard.android.fragment.TunnelDetailFragment
 import com.wireguard.android.fragment.TunnelEditorFragment
@@ -89,7 +90,13 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             // This menu item is handled by the editor fragment.
             R.id.menu_action_save -> false
             R.id.menu_settings -> {
-                startActivity(Intent(this, SettingsActivity::class.java))
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("WireGuard")
+                    .setMessage("由酷安 @初梦浩然 制作")
+                    .setPositiveButton("关闭") { dialog, _ ->
+                        dialog.dismiss()
+                    }
+                    .show()
                 true
             }
 
